@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KURO &amp; MISO | Japanese Kitchen</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F4EE',
+            paperDark: '#ECE6DA',
+            ink: '#1C1B19',
+            inkLight: '#5C5852',
+            matcha: '#5B6D52',
+            matchaDark: '#47563F',
+            hanko: '#B5382A',
+            hankoDark: '#962B1F',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Noto Serif JP', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F4EE;
+      color: #1C1B19;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Subtle rice-paper texture */
+    .paper-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5DEC9;
+    }
+    .hanko-stamp {
+      border: 2px solid #B5382A;
+      color: #B5382A;
+      font-family: 'Noto Serif JP', serif;
+      line-height: 1;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F7F4EE; }
+    ::-webkit-scrollbar-thumb { background: #D2C9B8; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-[#E2DACB]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <!-- Inline SVG Enso Logo with Red Bowl -->
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kuro & Miso Logo">
+          <path d="M50 10C72 10 89 27 89 50C89 72 72 89 50 89C30 89 14 75 11.5 55C10.5 46 13 36 18 28" stroke="#1C1B19" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M77 25C82 32 85 40 85 50C85 69 69 85 50 85" stroke="#1C1B19" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+          <!-- Steam lines -->
+          <path d="M43 43C41 38 45 36 43 31" stroke="#B5382A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M50 41C48 35 52 33 50 28" stroke="#B5382A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M57 43C55 38 59 36 57 31" stroke="#B5382A" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Red Bowl -->
+          <path d="M31 50H69C69 61 61 68 50 68C39 68 31 61 31 50Z" stroke="#B5382A" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
+          <path d="M42 71H58" stroke="#B5382A" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-wider text-ink">KURO &amp; MISO</h1>
+            <span class="hidden sm:inline-block hanko-stamp text-[10px] font-bold px-1 py-0.5 rounded-sm">黒</span>
+          </div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-inkLight font-medium">Japanese Kitchen</p>
+        </div>
+      </div>
+
+      <!-- Status & Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="connection-badge" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-paperDark text-ink border border-[#DCD4C3]">
+          <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="connection-text">Local Demo Mode</span>
+        </div>
+        <button id="btn-seed-data" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-matcha hover:bg-matchaDark text-white transition cursor-pointer">
+          Seed Demo Data
+        </button>
+        <button id="btn-open-config" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-ink text-ink hover:bg-ink hover:text-white transition cursor-pointer">
+          Setup / Firebase Config
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-[#E8E1D3]" aria-label="Main navigation">
+      <button data-tab="menu" class="nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer">
+        Menu &amp; Recipes
+      </button>
+      <button data-tab="pos" class="nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer">
+        New Order (POS)
+      </button>
+      <button data-tab="kds" class="nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer">
+        Kitchen Display (KDS)
+        <span id="nav-kds-count" class="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-hanko text-white hidden">0</span>
+      </button>
+      <button data-tab="stock" class="nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer">
+        Stock Tracking
+        <span id="nav-lowstock-count" class="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-hanko text-white hidden">0</span>
+      </button>
+      <button data-tab="reports" class="nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer">
+        Reports
+      </button>
+    </nav>
+  </header>
+
+  <!-- TOAST / NOTIFICATION BANNER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- RESTAURANT INTRO BAR -->
+    <section id="brand-banner" class="paper-card rounded-xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="max-w-3xl">
+        <p class="text-xs uppercase tracking-widest text-matcha font-semibold mb-1">Seasonal Craft &amp; Warm Hospitality</p>
+        <p class="text-sm text-inkLight leading-relaxed">
+          Kuro &amp; Miso is a contemporary Japanese dining room focused on quiet balance, seasonal ingredients, and precise heat control. Built around warm wood textures and focused counter service, our kitchen celebrates classic regional dishes—from comforting broths and slow-simmered bowls to crisp fried small plates—prepared fresh to order without unnecessary shortcuts.
+        </p>
+      </div>
+      <div class="shrink-0 flex items-center gap-3 text-xs text-inkLight border-t sm:border-t-0 sm:border-l border-[#E5DEC9] pt-3 sm:pt-0 sm:pl-4">
+        <div class="text-center">
+          <div class="font-bold text-lg text-ink" id="banner-menu-count">20</div>
+          <div>Dishes</div>
+        </div>
+        <div class="text-center pl-3 border-l border-[#E5DEC9]">
+          <div class="font-bold text-lg text-ink" id="banner-stock-count">0</div>
+          <div>Ingredients</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: MENU & RECIPES -->
+    <section id="tab-menu" class="tab-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex flex-wrap gap-2" id="menu-category-filters">
+          <!-- Category buttons injected here -->
+        </div>
+        <input id="menu-search" type="text" placeholder="Search dishes..." class="px-3.5 py-2 text-sm rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha w-full sm:w-64" />
+      </div>
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Menu cards injected here -->
+      </div>
+    </section>
+
+    <!-- TAB 2: NEW ORDER (POS) -->
+    <section id="tab-pos" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- POS Menu Selection -->
+        <div class="lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="text-lg font-bold text-ink">Select Menu Items</h2>
+            <div class="flex flex-wrap gap-1.5" id="pos-category-filters"></div>
+          </div>
+          <div id="pos-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- POS items injected here -->
+          </div>
+        </div>
+
+        <!-- POS Order Summary -->
+        <div class="lg:col-span-1">
+          <div class="paper-card rounded-xl p-5 sticky top-36">
+            <h2 class="text-lg font-bold text-ink mb-1">Current Order</h2>
+            <p class="text-xs text-inkLight mb-4">Items will be sent directly to the Kitchen Display as <strong>New</strong>.</p>
+            <div id="pos-cart-items" class="space-y-3 max-h-96 overflow-y-auto pr-1 mb-4">
+              <p class="text-sm text-inkLight italic py-6 text-center">No items selected yet.</p>
+            </div>
+            <div class="border-t border-[#E5DEC9] pt-4 space-y-2">
+              <div class="flex justify-between text-sm text-inkLight">
+                <span>Total Items</span>
+                <span id="pos-total-qty">0</span>
+              </div>
+              <div class="flex justify-between text-lg font-bold text-ink">
+                <span>Order Total</span>
+                <span id="pos-total-price">$0.00</span>
+              </div>
+              <div class="pt-3 flex gap-2">
+                <button id="btn-clear-cart" class="px-4 py-2.5 text-sm font-medium rounded-lg border border-[#DCD4C3] text-inkLight hover:bg-paperDark transition cursor-pointer">
+                  Clear
+                </button>
+                <button id="btn-send-order" class="flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg bg-hanko hover:bg-hankoDark text-white transition cursor-pointer disabled:opacity-50" disabled>
+                  Send to Kitchen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KITCHEN DISPLAY (KDS) -->
+    <section id="tab-kds" class="tab-panel hidden">
+      <!-- Warning alert for insufficient stock -->
+      <div id="kds-stock-warning" class="hidden mb-5 rounded-xl border-2 border-hanko bg-red-50 p-4 text-red-900">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wide text-hanko flex items-center gap-2">
+              <span>&#9888;</span> Order Blocked: Insufficient Stock
+            </h3>
+            <p class="text-sm mt-1">Cannot start preparing this order until the following ingredients are restocked:</p>
+            <ul id="kds-warning-list" class="mt-2 list-disc list-inside text-sm font-medium space-y-0.5"></ul>
+          </div>
+          <button onclick="document.getElementById('kds-stock-warning').classList.add('hidden')" class="text-xs font-semibold px-2.5 py-1 rounded bg-white border border-red-200 hover:bg-red-100 cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- New Orders -->
+        <div>
+          <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-amber-500">
+            <h2 class="font-bold text-ink">New Orders</h2>
+            <span id="kds-count-new" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+          </div>
+          <div id="kds-col-new" class="space-y-4"></div>
+        </div>
+
+        <!-- Preparing Orders -->
+        <div>
+          <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-matcha">
+            <h2 class="font-bold text-ink">Preparing</h2>
+            <span id="kds-count-preparing" class="text-xs font-bold px-2 py-0.5 rounded-full bg-matcha/15 text-matchaDark">0</span>
+          </div>
+          <div id="kds-col-preparing" class="space-y-4"></div>
+        </div>
+
+        <!-- Ready Orders -->
+        <div>
+          <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-ink">
+            <h2 class="font-bold text-ink">Ready</h2>
+            <span id="kds-count-ready" class="text-xs font-bold px-2 py-0.5 rounded-full bg-paperDark text-ink">0</span>
+          </div>
+          <div id="kds-col-ready" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STOCK TRACKING -->
+    <section id="tab-stock" class="tab-panel hidden space-y-6">
+      <!-- Low Stock Banner -->
+      <div id="stock-low-banner" class="hidden rounded-xl border-2 border-hanko bg-red-50 p-4 text-red-900">
+        <h3 class="font-bold text-sm uppercase tracking-wide text-hanko mb-1">&#9888; Low Stock Alert</h3>
+        <p class="text-sm mb-2">The following ingredients have fallen below their minimum level:</p>
+        <div id="stock-low-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Add Delivery Form -->
+      <div class="paper-card rounded-xl p-5">
+        <h2 class="text-base font-bold text-ink mb-3">Add Delivery to Stock</h2>
+        <form id="form-add-delivery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-inkLight mb-1">Ingredient</label>
+            <select id="delivery-ingredient" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkLight mb-1">Delivered Quantity</label>
+            <input id="delivery-qty" type="number" min="1" step="any" required placeholder="e.g. 500" class="w-full px-3 py-2 text-sm rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkLight mb-1">Note / Reason (Optional)</label>
+            <input id="delivery-reason" type="text" placeholder="e.g. Weekly supplier delivery" class="w-full px-3 py-2 text-sm rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha" />
+          </div>
+          <div>
+            <button type="submit" class="w-full px-4 py-2 text-sm font-semibold rounded-lg bg-matcha hover:bg-matchaDark text-white transition cursor-pointer">
+              Add to Stock
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Stock Table -->
+      <div class="paper-card rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[#E5DEC9] flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-ink">Current Ingredient Inventory</h2>
+          <input id="stock-search" type="text" placeholder="Filter ingredients..." class="px-3 py-1.5 text-sm rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha w-full sm:w-56" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-paperDark text-inkLight text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Ingredient</th>
+                <th class="px-4 py-3 font-semibold text-right">Quantity</th>
+                <th class="px-4 py-3 font-semibold">Unit</th>
+                <th class="px-4 py-3 font-semibold text-right">Min Level</th>
+                <th class="px-4 py-3 font-semibold">Storage Area</th>
+                <th class="px-4 py-3 font-semibold text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="stock-table-body" class="divide-y divide-[#EFEAE0]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stock Movements Log -->
+      <div class="paper-card rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[#E5DEC9]">
+          <h2 class="text-base font-bold text-ink">Stock Movements Log</h2>
+          <p class="text-xs text-inkLight">Audit trail of automatic order deductions and manual deliveries.</p>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-paperDark text-inkLight text-xs uppercase tracking-wider sticky top-0">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Timestamp</th>
+                <th class="px-4 py-2.5 font-semibold">Ingredient</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Change</th>
+                <th class="px-4 py-2.5 font-semibold">Reason</th>
+              </tr>
+            </thead>
+            <tbody id="movements-table-body" class="divide-y divide-[#EFEAE0]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS -->
+    <section id="tab-reports" class="tab-panel hidden space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="paper-card rounded-xl p-5">
+          <p class="text-xs uppercase tracking-wider text-inkLight font-semibold">Total Completed Orders</p>
+          <p id="report-completed-count" class="text-3xl font-bold text-matcha mt-2">0</p>
+        </div>
+        <div class="paper-card rounded-xl p-5">
+          <p class="text-xs uppercase tracking-wider text-inkLight font-semibold">Active Kitchen Orders</p>
+          <p id="report-active-count" class="text-3xl font-bold text-ink mt-2">0</p>
+        </div>
+        <div class="paper-card rounded-xl p-5">
+          <p class="text-xs uppercase tracking-wider text-inkLight font-semibold">Low-Stock Ingredients</p>
+          <p id="report-lowstock-count" class="text-3xl font-bold text-hanko mt-2">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Most Prepared Dishes -->
+        <div class="paper-card rounded-xl p-5">
+          <h2 class="text-base font-bold text-ink mb-4">Most Prepared Dishes</h2>
+          <div id="report-top-dishes" class="space-y-3">
+            <p class="text-sm text-inkLight italic">No completed or active orders yet.</p>
+          </div>
+        </div>
+
+        <!-- Low Stock Summary -->
+        <div class="paper-card rounded-xl p-5">
+          <h2 class="text-base font-bold text-ink mb-4">Low-Stock Restock Summary</h2>
+          <div id="report-lowstock-list" class="space-y-3">
+            <p class="text-sm text-matcha font-medium">All ingredients are above minimum stock levels.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#E2DACB] py-4 text-center text-xs text-inkLight">
+    KURO &amp; MISO &bull; Contemporary Japanese Kitchen &bull; Dual-Mode Firestore &amp; Local Demo System
+  </footer>
+
+  <!-- RECIPE MODAL -->
+  <div id="recipe-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-paper rounded-2xl max-w-lg w-full shadow-2xl border border-[#DCD4C3] overflow-hidden">
+      <div class="p-5 border-b border-[#E5DEC9] flex items-start justify-between gap-3">
+        <div>
+          <span id="recipe-modal-category" class="text-[11px] uppercase tracking-widest font-semibold text-matcha"></span>
+          <h3 id="recipe-modal-title" class="text-xl font-bold text-ink mt-0.5"></h3>
+        </div>
+        <button onclick="closeRecipeModal()" class="text-inkLight hover:text-ink text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="recipe-modal-desc" class="text-sm text-inkLight leading-relaxed"></p>
+        <div class="flex gap-4 text-xs font-medium text-ink">
+          <span class="px-2.5 py-1 rounded bg-paperDark" id="recipe-modal-price"></span>
+          <span class="px-2.5 py-1 rounded bg-paperDark" id="recipe-modal-prep"></span>
+          <span class="px-2.5 py-1 rounded bg-paperDark font-mono" id="recipe-modal-photo"></span>
+        </div>
+        <div>
+          <h4 class="text-xs uppercase tracking-wider font-bold text-ink mb-2">1-Portion Recipe Ingredients</h4>
+          <ul id="recipe-modal-ingredients" class="divide-y divide-[#E5DEC9] border border-[#E5DEC9] rounded-lg bg-white text-sm"></ul>
+        </div>
+      </div>
+      <div class="p-4 border-t border-[#E5DEC9] flex justify-end">
+        <button onclick="closeRecipeModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-ink text-white hover:bg-ink/90 cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIG MODAL -->
+  <div id="config-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-paper rounded-2xl max-w-lg w-full shadow-2xl border border-[#DCD4C3] overflow-hidden">
+      <div class="p-5 border-b border-[#E5DEC9] flex items-center justify-between">
+        <h3 class="text-lg font-bold text-ink">Firebase Cloud Firestore Setup</h3>
+        <button onclick="closeConfigModal()" class="text-inkLight hover:text-ink text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-inkLight leading-relaxed">
+          Paste your Firebase Web App <code class="bg-paperDark px-1 py-0.5 rounded">firebaseConfig</code> JSON object below to connect directly to Cloud Firestore collections:
+          <strong>menuItems</strong>, <strong>stock</strong>, <strong>orders</strong>, and <strong>stockMovements</strong>. Leave blank or clear to remain in Local Demo Mode.
+        </p>
+        <textarea id="firebase-config-input" rows="8" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full p-3 text-xs font-mono rounded-lg border border-[#DCD4C3] bg-white focus:outline-none focus:ring-2 focus:ring-matcha"></textarea>
+        <div id="config-error" class="hidden text-xs text-hanko font-medium"></div>
+      </div>
+      <div class="p-4 border-t border-[#E5DEC9] flex flex-wrap justify-between gap-2">
+        <button id="btn-clear-config" class="px-3 py-2 text-xs font-medium rounded-lg border border-hanko text-hanko hover:bg-red-50 cursor-pointer">
+          Switch to Local Demo
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium rounded-lg border border-[#DCD4C3] text-inkLight cursor-pointer">Cancel</button>
+          <button id="btn-save-config" class="px-4 py-2 text-sm font-semibold rounded-lg bg-matcha hover:bg-matchaDark text-white cursor-pointer">
+            Save &amp; Connect
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SCRIPT (ES MODULE) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, setDoc, addDoc, updateDoc, doc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    /* =====================================================================
+       1. MASTER DATA: 20 ORIGINAL JAPANESE DISHES & INITIAL STOCK
+       ===================================================================== */
+    const INITIAL_MENU = [
+      {
+        id: "warm-salted-edamame",
+        name: "Warm Salted Edamame",
+        category: "Starters",
+        description: "Young green soybeans steamed in their pods until tender, then tossed with flaky sea salt and a touch of toasted sesame oil for a clean, savory opening.",
+        price: 6.50,
+        prepTime: 5,
+        photoPath: "images/warm-salted-edamame.jpg",
+        recipe: [
+          { ingredient: "Edamame Pods", quantity: 180, unit: "g" },
+          { ingredient: "Sea Salt", quantity: 4, unit: "g" },
+          { ingredient: "Sesame Oil", quantity: 5, unit: "ml" }
+        ]
+      },
+      {
+        id: "crispy-chicken-karaage",
+        name: "Crispy Chicken Karaage",
+        category: "Starters",
+        description: "Bite-sized boneless chicken thighs marinated in ginger, garlic, and soy sauce, dusted in light starch, and fried twice until golden and crackling outside.",
+        price: 11.00,
+        prepTime: 12,
+        photoPath: "images/crispy-chicken-karaage.jpg",
+        recipe: [
+          { ingredient: "Chicken Thigh", quantity: 160, unit: "g" },
+          { ingredient: "Soy Sauce", quantity: 15, unit: "ml" },
+          { ingredient: "Potato Starch", quantity: 30, unit: "g" },
+          { ingredient: "Cooking Oil", quantity: 40, unit: "ml" },
+          { ingredient: "Fresh Ginger", quantity: 8, unit: "g" }
+        ]
+      },
+      {
+        id: "pan-seared-pork-gyoza",
+        name: "Pan-Seared Pork Gyoza",
+        category: "Starters",
+        description: "Six thin-skinned dumplings packed with finely minced pork, napa cabbage, and scallion, seared for a crisp lacy base and finished with gentle steam.",
+        price: 9.50,
+        prepTime: 10,
+        photoPath: "images/pan-seared-pork-gyoza.jpg",
+        recipe: [
+          { ingredient: "Gyoza Wrappers", quantity: 6, unit: "pcs" },
+          { ingredient: "Minced Pork", quantity: 90, unit: "g" },
+          { ingredient: "Napa Cabbage", quantity: 50, unit: "g" },
+          { ingredient: "Scallions", quantity: 10, unit: "g" },
+          { ingredient: "Sesame Oil", quantity: 10, unit: "ml" }
+        ]
+      },
+      {
+        id: "agedashi-silken-tofu",
+        name: "Agedashi Silken Tofu",
+        category: "Starters",
+        description: "Delicate blocks of silken tofu lightly coated and fried, served submerged in warm savory dashi broth topped with grated ginger and sliced scallions.",
+        price: 8.50,
+        prepTime: 10,
+        photoPath: "images/agedashi-silken-tofu.jpg",
+        recipe: [
+          { ingredient: "Silken Tofu", quantity: 150, unit: "g" },
+          { ingredient: "Potato Starch", quantity: 20, unit: "g" },
+          { ingredient: "Dashi Broth", quantity: 120, unit: "ml" },
+          { ingredient: "Soy Sauce", quantity: 15, unit: "ml" },
+          { ingredient: "Scallions", quantity: 10, unit: "g" }
+        ]
+      },
+      {
+        id: "wakame-sesame-salad",
+        name: "Wakame Sesame Salad",
+        category: "Starters",
+        description: "Chilled ribbons of rehydrated sea vegetables tossed in a balanced dressing of rice vinegar, toasted sesame oil, and nutty roasted sesame seeds.",
+        price: 7.50,
+        prepTime: 5,
+        photoPath: "images/wakame-sesame-salad.jpg",
+        recipe: [
+          { ingredient: "Dried Wakame", quantity: 20, unit: "g" },
+          { ingredient: "Rice Vinegar", quantity: 15, unit: "ml" },
+          { ingredient: "Sesame Oil", quantity: 10, unit: "ml" },
+          { ingredient: "Soy Sauce", quantity: 10, unit: "ml" }
+        ]
+      },
+      {
+        id: "classic-shiro-miso-soup",
+        name: "Classic Shiro Miso Soup",
+        category: "Soups & Noodles",
+        description: "A soothing bowl of aromatic white miso paste dissolved into clear kelp dashi, garnished with tender cubes of silken tofu, wakame, and fresh scallions.",
+        price: 5.50,
+        prepTime: 6,
+        photoPath: "images/classic-shiro-miso-soup.jpg",
+        recipe: [
+          { ingredient: "Dashi Broth", quantity: 250, unit: "ml" },
+          { ingredient: "White Miso Paste", quantity: 20, unit: "g" },
+          { ingredient: "Silken Tofu", quantity: 50, unit: "g" },
+          { ingredient: "Dried Wakame", quantity: 5, unit: "g" },
+          { ingredient: "Scallions", quantity: 8, unit: "g" }
+        ]
+      },
+      {
+        id: "shoyu-chashu-ramen",
+        name: "Shoyu Chashu Ramen",
+        category: "Soups & Noodles",
+        description: "Springy wheat noodles resting in a clear soy-seasoned broth, crowned with slow-braised sliced pork chashu, a soft-boiled egg, scallions, and nori.",
+        price: 16.50,
+        prepTime: 15,
+        photoPath: "images/shoyu-chashu-ramen.jpg",
+        recipe: [
+          { ingredient: "Ramen Noodles", quantity: 140, unit: "g" },
+          { ingredient: "Dashi Broth", quantity: 350, unit: "ml" },
+          { ingredient: "Soy Sauce", quantity: 25, unit: "ml" },
+          { ingredient: "Pork Chashu", quantity: 70, unit: "g" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" },
+          { ingredient: "Scallions", quantity: 15, unit: "g" }
+        ]
+      },
+      {
+        id: "rich-tonkotsu-ramen",
+        name: "Rich Tonkotsu Ramen",
+        category: "Soups & Noodles",
+        description: "Velvety, creamy pork-bone broth simmered for hours to achieve deep body, paired with thin ramen noodles, tender pork slices, and a marinated egg.",
+        price: 17.50,
+        prepTime: 16,
+        photoPath: "images/rich-tonkotsu-ramen.jpg",
+        recipe: [
+          { ingredient: "Ramen Noodles", quantity: 140, unit: "g" },
+          { ingredient: "Tonkotsu Broth", quantity: 350, unit: "ml" },
+          { ingredient: "Pork Chashu", quantity: 80, unit: "g" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" },
+          { ingredient: "Scallions", quantity: 15, unit: "g" }
+        ]
+      },
+      {
+        id: "kitsune-udon-soup",
+        name: "Kitsune Udon Soup",
+        category: "Soups & Noodles",
+        description: "Thick, chewy wheat udon noodles swimming in light, comforting dashi broth topped with gently sweetened fried tofu pouches and bright green scallions.",
+        price: 14.00,
+        prepTime: 10,
+        photoPath: "images/kitsune-udon-soup.jpg",
+        recipe: [
+          { ingredient: "Udon Noodles", quantity: 200, unit: "g" },
+          { ingredient: "Dashi Broth", quantity: 350, unit: "ml" },
+          { ingredient: "Silken Tofu", quantity: 80, unit: "g" },
+          { ingredient: "Soy Sauce", quantity: 15, unit: "ml" },
+          { ingredient: "Scallions", quantity: 15, unit: "g" }
+        ]
+      },
+      {
+        id: "stir-fried-yakisoba",
+        name: "Stir-Fried Yakisoba",
+        category: "Soups & Noodles",
+        description: "Wok-seared buckwheat noodles tossed over high heat with crisp napa cabbage, sliced pork, and a glossy, tangy house yakisoba glaze.",
+        price: 13.50,
+        prepTime: 12,
+        photoPath: "images/stir-fried-yakisoba.jpg",
+        recipe: [
+          { ingredient: "Ramen Noodles", quantity: 150, unit: "g" },
+          { ingredient: "Minced Pork", quantity: 80, unit: "g" },
+          { ingredient: "Napa Cabbage", quantity: 90, unit: "g" },
+          { ingredient: "Soy Sauce", quantity: 20, unit: "ml" },
+          { ingredient: "Cooking Oil", quantity: 15, unit: "ml" }
+        ]
+      },
+      {
+        id: "beef-gyudon-bowl",
+        name: "Beef Gyudon Bowl",
+        category: "Rice Bowls",
+        description: "Paper-thin slices of beef and sweet onions gently simmered in a savory soy-mirin reduction, draped generously over warm steamed short-grain rice.",
+        price: 15.00,
+        prepTime: 12,
+        photoPath: "images/beef-gyudon-bowl.jpg",
+        recipe: [
+          { ingredient: "Short-Grain Rice", quantity: 180, unit: "g" },
+          { ingredient: "Sliced Beef", quantity: 130, unit: "g" },
+          { ingredient: "Soy Sauce", quantity: 25, unit: "ml" },
+          { ingredient: "Dashi Broth", quantity: 100, unit: "ml" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" }
+        ]
+      },
+      {
+        id: "chicken-teriyaki-don",
+        name: "Chicken Teriyaki Don",
+        category: "Rice Bowls",
+        description: "Char-grilled chicken thigh glazed in a glossy house-made teriyaki reduction, sliced cleanly and arranged over fluffy rice with fresh scallion.",
+        price: 14.50,
+        prepTime: 14,
+        photoPath: "images/chicken-teriyaki-don.jpg",
+        recipe: [
+          { ingredient: "Short-Grain Rice", quantity: 180, unit: "g" },
+          { ingredient: "Chicken Thigh", quantity: 150, unit: "g" },
+          { ingredient: "Teriyaki Sauce", quantity: 35, unit: "ml" },
+          { ingredient: "Scallions", quantity: 12, unit: "g" }
+        ]
+      },
+      {
+        id: "crispy-chicken-katsu-curry",
+        name: "Crispy Chicken Katsu Curry",
+        category: "Rice Bowls",
+        description: "Golden panko-breaded chicken cutlet served alongside fragrant, slow-simmered Japanese curry sauce and a generous bed of steamed white rice.",
+        price: 16.00,
+        prepTime: 16,
+        photoPath: "images/crispy-chicken-katsu-curry.jpg",
+        recipe: [
+          { ingredient: "Short-Grain Rice", quantity: 180, unit: "g" },
+          { ingredient: "Chicken Thigh", quantity: 150, unit: "g" },
+          { ingredient: "Panko Breadcrumbs", quantity: 40, unit: "g" },
+          { ingredient: "Curry Roux", quantity: 45, unit: "g" },
+          { ingredient: "Cooking Oil", quantity: 40, unit: "ml" }
+        ]
+      },
+      {
+        id: "vegetable-tempura-tendon",
+        name: "Vegetable Tempura Tendon",
+        category: "Rice Bowls",
+        description: "Light, airy battered eggplant and cabbage fried to a crisp snap, stacked over warm rice and drizzled with delicately sweetened soy glaze.",
+        price: 13.50,
+        prepTime: 14,
+        photoPath: "images/vegetable-tempura-tendon.jpg",
+        recipe: [
+          { ingredient: "Short-Grain Rice", quantity: 180, unit: "g" },
+          { ingredient: "Eggplant", quantity: 120, unit: "g" },
+          { ingredient: "Napa Cabbage", quantity: 60, unit: "g" },
+          { ingredient: "Potato Starch", quantity: 35, unit: "g" },
+          { ingredient: "Cooking Oil", quantity: 45, unit: "ml" }
+        ]
+      },
+      {
+        id: "roasted-garlic-fried-rice",
+        name: "Roasted Garlic Fried Rice",
+        category: "Rice Bowls",
+        description: "Wok-tossed short-grain rice infused with aromatic golden garlic, scrambled egg, soy sauce, and crisp scallions for a rich, smoky side or main.",
+        price: 11.50,
+        prepTime: 10,
+        photoPath: "images/roasted-garlic-fried-rice.jpg",
+        recipe: [
+          { ingredient: "Short-Grain Rice", quantity: 200, unit: "g" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" },
+          { ingredient: "Soy Sauce", quantity: 15, unit: "ml" },
+          { ingredient: "Sesame Oil", quantity: 10, unit: "ml" },
+          { ingredient: "Scallions", quantity: 15, unit: "g" }
+        ]
+      },
+      {
+        id: "pork-tonkatsu-cutlet",
+        name: "Pork Tonkatsu Cutlet",
+        category: "Main Plates",
+        description: "Thick-cut pork loin coated in coarse panko crumbs and fried until deeply crisp, sliced into neat strips and paired with shredded cabbage.",
+        price: 17.00,
+        prepTime: 15,
+        photoPath: "images/pork-tonkatsu-cutlet.jpg",
+        recipe: [
+          { ingredient: "Pork Loin", quantity: 180, unit: "g" },
+          { ingredient: "Panko Breadcrumbs", quantity: 45, unit: "g" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" },
+          { ingredient: "Napa Cabbage", quantity: 70, unit: "g" },
+          { ingredient: "Cooking Oil", quantity: 50, unit: "ml" }
+        ]
+      },
+      {
+        id: "grilled-miso-eggplant",
+        name: "Grilled Miso Eggplant",
+        category: "Main Plates",
+        description: "Halved Japanese eggplant scored and broiled until silky inside, finished with a caramelized layer of sweet white miso glaze and sesame oil.",
+        price: 12.50,
+        prepTime: 15,
+        photoPath: "images/grilled-miso-eggplant.jpg",
+        recipe: [
+          { ingredient: "Eggplant", quantity: 220, unit: "g" },
+          { ingredient: "White Miso Paste", quantity: 30, unit: "g" },
+          { ingredient: "Sesame Oil", quantity: 10, unit: "ml" },
+          { ingredient: "Scallions", quantity: 10, unit: "g" }
+        ]
+      },
+      {
+        id: "okonomiyaki-savory-pancake",
+        name: "Okonomiyaki Savory Pancake",
+        category: "Main Plates",
+        description: "Traditional Osaka-style cabbage and pork griddle pancake cooked golden on both sides, brushed with savory glaze and topped with scallion.",
+        price: 14.50,
+        prepTime: 16,
+        photoPath: "images/okonomiyaki-savory-pancake.jpg",
+        recipe: [
+          { ingredient: "Napa Cabbage", quantity: 130, unit: "g" },
+          { ingredient: "Minced Pork", quantity: 70, unit: "g" },
+          { ingredient: "Eggs", quantity: 1, unit: "pcs" },
+          { ingredient: "Potato Starch", quantity: 40, unit: "g" },
+          { ingredient: "Teriyaki Sauce", quantity: 20, unit: "ml" }
+        ]
+      },
+      {
+        id: "strawberry-mochi-ice-cream",
+        name: "Strawberry Mochi Ice Cream",
+        category: "Desserts & Drinks",
+        description: "Two pillows of soft, chewy sweet rice dough wrapped tightly around creamy strawberry ice cream for a cool, delicate finish.",
+        price: 7.00,
+        prepTime: 3,
+        photoPath: "images/strawberry-mochi-ice-cream.jpg",
+        recipe: [
+          { ingredient: "Strawberry Mochi", quantity: 2, unit: "pcs" }
+        ]
+      },
+      {
+        id: "iced-matcha-oat-latte",
+        name: "Iced Matcha Oat Latte",
+        category: "Desserts & Drinks",
+        description: "Ceremonial-grade green tea whisked smooth with warm water and poured over chilled creamy oat milk for a naturally earthy, refreshing sip.",
+        price: 6.00,
+        prepTime: 4,
+        photoPath: "images/iced-matcha-oat-latte.jpg",
+        recipe: [
+          { ingredient: "Matcha Powder", quantity: 6, unit: "g" },
+          { ingredient: "Oat Milk", quantity: 200, unit: "ml" }
+        ]
+      }
+    ];
+
+    const INITIAL_STOCK = [
+      { id: "edamame-pods", name: "Edamame Pods", quantity: 2000, unit: "g", minLevel: 600, storageArea: "freezer" },
+      { id: "sea-salt", name: "Sea Salt", quantity: 500, unit: "g", minLevel: 100, storageArea: "dry storage" },
+      { id: "sesame-oil", name: "Sesame Oil", quantity: 450, unit: "ml", minLevel: 150, storageArea: "dry storage" },
+      { id: "chicken-thigh", name: "Chicken Thigh", quantity: 2400, unit: "g", minLevel: 800, storageArea: "refrigerator" },
+      { id: "soy-sauce", name: "Soy Sauce", quantity: 1200, unit: "ml", minLevel: 350, storageArea: "dry storage" },
+      { id: "potato-starch", name: "Potato Starch", quantity: 900, unit: "g", minLevel: 250, storageArea: "dry storage" },
+      { id: "cooking-oil", name: "Cooking Oil", quantity: 2000, unit: "ml", minLevel: 500, storageArea: "dry storage" },
+      { id: "fresh-ginger", name: "Fresh Ginger", quantity: 300, unit: "g", minLevel: 80, storageArea: "refrigerator" },
+      { id: "gyoza-wrappers", name: "Gyoza Wrappers", quantity: 80, unit: "pcs", minLevel: 24, storageArea: "refrigerator" },
+      { id: "minced-pork", name: "Minced Pork", quantity: 1600, unit: "g", minLevel: 500, storageArea: "refrigerator" },
+      { id: "napa-cabbage", name: "Napa Cabbage", quantity: 2200, unit: "g", minLevel: 600, storageArea: "refrigerator" },
+      { id: "scallions", name: "Scallions", quantity: 400, unit: "g", minLevel: 120, storageArea: "refrigerator" },
+      { id: "silken-tofu", name: "Silken Tofu", quantity: 1500, unit: "g", minLevel: 450, storageArea: "refrigerator" },
+      { id: "dashi-broth", name: "Dashi Broth", quantity: 4500, unit: "ml", minLevel: 1200, storageArea: "refrigerator" },
+      { id: "dried-wakame", name: "Dried Wakame", quantity: 250, unit: "g", minLevel: 60, storageArea: "dry storage" },
+      { id: "rice-vinegar", name: "Rice Vinegar", quantity: 600, unit: "ml", minLevel: 150, storageArea: "dry storage" },
+      { id: "white-miso-paste", name: "White Miso Paste", quantity: 700, unit: "g", minLevel: 200, storageArea: "refrigerator" },
+      { id: "ramen-noodles", name: "Ramen Noodles", quantity: 2200, unit: "g", minLevel: 600, storageArea: "refrigerator" },
+      { id: "pork-chashu", name: "Pork Chashu", quantity: 1200, unit: "g", minLevel: 350, storageArea: "refrigerator" },
+      { id: "eggs", name: "Eggs", quantity: 40, unit: "pcs", minLevel: 12, storageArea: "refrigerator" },
+      { id: "tonkotsu-broth", name: "Tonkotsu Broth", quantity: 3000, unit: "ml", minLevel: 900, storageArea: "refrigerator" },
+      { id: "udon-noodles", name: "Udon Noodles", quantity: 1800, unit: "g", minLevel: 500, storageArea: "freezer" },
+      { id: "short-grain-rice", name: "Short-Grain Rice", quantity: 5000, unit: "g", minLevel: 1500, storageArea: "dry storage" },
+      { id: "sliced-beef", name: "Sliced Beef", quantity: 1400, unit: "g", minLevel: 450, storageArea: "refrigerator" },
+      { id: "teriyaki-sauce", name: "Teriyaki Sauce", quantity: 800, unit: "ml", minLevel: 200, storageArea: "dry storage" },
+      { id: "panko-breadcrumbs", name: "Panko Breadcrumbs", quantity: 1000, unit: "g", minLevel: 300, storageArea: "dry storage" },
+      { id: "curry-roux", name: "Curry Roux", quantity: 600, unit: "g", minLevel: 180, storageArea: "dry storage" },
+      { id: "eggplant", name: "Eggplant", quantity: 1500, unit: "g", minLevel: 450, storageArea: "refrigerator" },
+      { id: "pork-loin", name: "Pork Loin", quantity: 1500, unit: "g", minLevel: 450, storageArea: "refrigerator" },
+      { id: "strawberry-mochi", name: "Strawberry Mochi", quantity: 24, unit: "pcs", minLevel: 8, storageArea: "freezer" },
+      { id: "matcha-powder", name: "Matcha Powder", quantity: 120, unit: "g", minLevel: 30, storageArea: "dry storage" },
+      { id: "oat-milk", name: "Oat Milk", quantity: 2000, unit: "ml", minLevel: 600, storageArea: "refrigerator" }
+    ];
+
+    /* =====================================================================
+       2. APPLICATION STATE & STORAGE (DUAL-MODE)
+       ===================================================================== */
+    const LS_KEYS = {
+      config: "kuro_miso_firebase_config",
+      menu: "kuro_miso_menu",
+      stock: "kuro_miso_stock",
+      orders: "kuro_miso_orders",
+      movements: "kuro_miso_movements"
+    };
+
+    let state = {
+      useFirestore: false,
+      db: null,
+      menuItems: [],
+      stock: [],
+      orders: [],
+      stockMovements: [],
+      cart: [],
+      activeTab: "menu",
+      menuCategory: "All",
+      posCategory: "All"
+    };
+
+    function formatTime(val) {
+      if (!val) return "—";
+      const d = typeof val === "string" ? new Date(val) : (val.toDate ? val.toDate() : new Date(val));
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleString("en-GB", {
+        day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-hanko text-white" : (type === "info" ? "bg-ink text-white" : "bg-matcha text-white");
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${bg} transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.add("opacity-0", "translate-y-2"); setTimeout(() => el.remove(), 300); }, 3500);
+    }
+
+    function updateConnectionUI() {
+      const dot = document.getElementById("connection-dot");
+      const text = document.getElementById("connection-text");
+      if (state.useFirestore) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.textContent = "Cloud Firestore Live";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        text.textContent = "Local Demo Mode";
+      }
+    }
+
+    async function initApp() {
+      const savedConfig = localStorage.getItem(LS_KEYS.config);
+      if (savedConfig) {
+        try {
+          const cfg = JSON.parse(savedConfig);
+          const app = initializeApp(cfg);
+          state.db = getFirestore(app);
+          state.useFirestore = true;
+          updateConnectionUI();
+        } catch (err) {
+          console.error("Firebase init failed, falling back to Local Demo Mode:", err);
+          state.useFirestore = false;
+          updateConnectionUI();
+          showToast("Firebase config invalid. Using Local Demo Mode.", "error");
+        }
+      }
+      await loadAllData();
+      setupEventListeners();
+      switchTab("menu");
+    }
+
+    async function loadAllData() {
+      if (state.useFirestore && state.db) {
+        try {
+          const [mSnap, sSnap, oSnap, mvSnap] = await Promise.all([
+            getDocs(collection(state.db, "menuItems")),
+            getDocs(collection(state.db, "stock")),
+            getDocs(collection(state.db, "orders")),
+            getDocs(collection(state.db, "stockMovements"))
+          ]);
+          state.menuItems = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          state.stock = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          state.orders = oSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          state.stockMovements = mvSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+          if (state.menuItems.length === 0) {
+            showToast("Firestore is empty. Click 'Seed Demo Data' to populate collections.", "info");
+          }
+        } catch (err) {
+          console.error("Firestore read error:", err);
+          showToast("Error reading Firestore. Check console/rules.", "error");
+        }
+      } else {
+        // LocalStorage fallback
+        const m = localStorage.getItem(LS_KEYS.menu);
+        const s = localStorage.getItem(LS_KEYS.stock);
+        const o = localStorage.getItem(LS_KEYS.orders);
+        const mv = localStorage.getItem(LS_KEYS.movements);
+        state.menuItems = m ? JSON.parse(m) : structuredClone(INITIAL_MENU);
+        state.stock = s ? JSON.parse(s) : structuredClone(INITIAL_STOCK);
+        state.orders = o ? JSON.parse(o) : [];
+        state.stockMovements = mv ? JSON.parse(mv) : [];
+        if (!m) localStorage.setItem(LS_KEYS.menu, JSON.stringify(state.menuItems));
+        if (!s) localStorage.setItem(LS_KEYS.stock, JSON.stringify(state.stock));
+      }
+      renderAll();
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(LS_KEYS.menu, JSON.stringify(state.menuItems));
+      localStorage.setItem(LS_KEYS.stock, JSON.stringify(state.stock));
+      localStorage.setItem(LS_KEYS.orders, JSON.stringify(state.orders));
+      localStorage.setItem(LS_KEYS.movements, JSON.stringify(state.stockMovements));
+    }
+
+    async function seedDemoData() {
+      if (state.useFirestore && state.db) {
+        try {
+          showToast("Seeding 20 menu items & stock to Firestore...", "info");
+          for (const item of INITIAL_MENU) {
+            const { id, ...data } = item;
+            await setDoc(doc(state.db, "menuItems", id), data);
+          }
+          for (const ing of INITIAL_STOCK) {
+            const { id, ...data } = ing;
+            await setDoc(doc(state.db, "stock", id), data);
+          }
+          await loadAllData();
+          showToast("Firestore seeded successfully!");
+        } catch (err) {
+          console.error(err);
+          showToast("Seed failed: " + err.message, "error");
+        }
+      } else {
+        state.menuItems = structuredClone(INITIAL_MENU);
+        state.stock = structuredClone(INITIAL_STOCK);
+        state.orders = [];
+        state.stockMovements = [];
+        state.cart = [];
+        saveLocalState();
+        renderAll();
+        showToast("Local Demo Data reset successfully!");
+      }
+    }
+
+    /* =====================================================================
+       3. RENDERING FUNCTIONS
+       ===================================================================== */
+    const CATEGORIES = ["All", "Starters", "Soups & Noodles", "Rice Bowls", "Main Plates", "Desserts & Drinks"];
+
+    function renderAll() {
+      document.getElementById("banner-menu-count").textContent = state.menuItems.length;
+      document.getElementById("banner-stock-count").textContent = state.stock.length;
+      renderCategoryButtons("menu-category-filters", state.menuCategory, cat => { state.menuCategory = cat; renderMenu(); });
+      renderCategoryButtons("pos-category-filters", state.posCategory, cat => { state.posCategory = cat; renderPOS(); });
+      renderMenu();
+      renderPOS();
+      renderKDS();
+      renderStock();
+      renderReports();
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const activeOrders = state.orders.filter(o => o.status === "New" || o.status === "Preparing").length;
+      const kdsBadge = document.getElementById("nav-kds-count");
+      kdsBadge.textContent = activeOrders;
+      kdsBadge.classList.toggle("hidden", activeOrders === 0);
+
+      const lowStockCount = state.stock.filter(s => s.quantity < s.minLevel).length;
+      const stockBadge = document.getElementById("nav-lowstock-count");
+      stockBadge.textContent = lowStockCount;
+      stockBadge.classList.toggle("hidden", lowStockCount === 0);
+    }
+
+    function renderCategoryButtons(containerId, activeCat, onClick) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        const isActive = cat === activeCat;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+          isActive ? "bg-ink text-white" : "bg-white text-inkLight border border-[#DCD4C3] hover:border-ink"
+        }`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          onClick(cat);
+          renderCategoryButtons(containerId, cat, onClick);
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function getCategoryEmoji(cat) {
+      switch (cat) {
+        case "Starters": return "🥢";
+        case "Soups & Noodles": return "🍜";
+        case "Rice Bowls": return "🍚";
+        case "Main Plates": return "🍱";
+        case "Desserts & Drinks": return "🍵";
+        default: return "🍽️";
+      }
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      const search = (document.getElementById("menu-search").value || "").toLowerCase();
+      const filtered = state.menuItems.filter(item => {
+        const matchCat = state.menuCategory === "All" || item.category === state.menuCategory;
+        const matchSearch = item.name.toLowerCase().includes(search) || item.description.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-inkLight text-sm">No dishes found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="paper-card rounded-xl overflow-hidden flex flex-col hover:shadow-md transition">
+          <div class="relative h-40 bg-paperDark flex items-center justify-center overflow-hidden">
+            <img src="${item.photoPath}" alt="${item.name}"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden flex-col items-center justify-center text-center p-4 w-full h-full bg-[#EFE9DD]">
+              <span class="text-4xl mb-1">${getCategoryEmoji(item.category)}</span>
+              <span class="text-[10px] font-mono text-inkLight/80 break-all">${item.photoPath}</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-paper/90 text-ink border border-[#DCD4C3]">
+              ${item.category}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h3 class="font-bold text-ink leading-snug">${item.name}</h3>
+              <span class="font-bold text-hanko whitespace-nowrap">$${Number(item.price).toFixed(2)}</span>
+            </div>
+            <p class="text-xs text-inkLight leading-relaxed flex-1 mb-4">${item.description}</p>
+            <div class="pt-3 border-t border-[#EFEAE0] flex items-center justify-between text-xs">
+              <span class="text-inkLight font-medium">&#9201; ${item.prepTime} min</span>
+              <button onclick="window.openRecipeModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-matcha/10 text-matchaDark hover:bg-matcha hover:text-white font-semibold transition cursor-pointer">
+                View Recipe
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderPOS() {
+      const grid = document.getElementById("pos-menu-grid");
+      const filtered = state.menuItems.filter(i => state.posCategory === "All" || i.category === state.posCategory);
+      grid.innerHTML = filtered.map(item => `
+        <div class="paper-card rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-matcha font-semibold">${item.category}</div>
+            <div class="font-bold text-sm text-ink truncate">${item.name}</div>
+            <div class="text-xs text-inkLight font-medium mt-0.5">$${Number(item.price).toFixed(2)} &bull; ${item.prepTime} min</div>
+          </div>
+          <button onclick="window.addToCart('${item.id}')" class="shrink-0 px-3 py-2 rounded-lg bg-ink hover:bg-matcha text-white text-xs font-semibold transition cursor-pointer">
+            + Add
+          </button>
+        </div>
+      `).join("");
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("pos-cart-items");
+      const totalQtyEl = document.getElementById("pos-total-qty");
+      const totalPriceEl = document.getElementById("pos-total-price");
+      const sendBtn = document.getElementById("btn-send-order");
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `<p class="text-sm text-inkLight italic py-6 text-center">No items selected yet.</p>`;
+        totalQtyEl.textContent = "0";
+        totalPriceEl.textContent = "$0.00";
+        sendBtn.disabled = true;
+        return;
+      }
+
+      let totalQty = 0;
+      let totalPrice = 0;
+      container.innerHTML = state.cart.map(c => {
+        totalQty += c.quantity;
+        totalPrice += c.price * c.quantity;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-paper rounded-lg p-2.5 border border-[#E5DEC9]">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-ink truncate">${c.name}</div>
+              <div class="text-xs text-inkLight">$${(c.price * c.quantity).toFixed(2)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="window.updateCartQty('${c.id}', -1)" class="w-7 h-7 rounded bg-white border border-[#DCD4C3] font-bold text-ink hover:bg-paperDark cursor-pointer">-</button>
+              <span class="w-6 text-center text-sm font-bold">${c.quantity}</span>
+              <button onclick="window.updateCartQty('${c.id}', 1)" class="w-7 h-7 rounded bg-white border border-[#DCD4C3] font-bold text-ink hover:bg-paperDark cursor-pointer">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalQtyEl.textContent = totalQty;
+      totalPriceEl.textContent = `$${totalPrice.toFixed(2)}`;
+      sendBtn.disabled = false;
+    }
+
+    function renderKDS() {
+      const cols = {
+        New: document.getElementById("kds-col-new"),
+        Preparing: document.getElementById("kds-col-preparing"),
+        Ready: document.getElementById("kds-col-ready")
+      };
+      const counts = { New: 0, Preparing: 0, Ready: 0 };
+      Object.values(cols).forEach(c => c.innerHTML = "");
+
+      state.orders.forEach(order => {
+        const st = order.status || "New";
+        counts[st] = (counts[st] || 0) + 1;
+        const card = document.createElement("div");
+        card.className = "paper-card rounded-xl p-4 space-y-3";
+
+        const badgeColor = st === "New" ? "bg-amber-100 text-amber-800" : (st === "Preparing" ? "bg-matcha/15 text-matchaDark" : "bg-paperDark text-ink");
+        const itemsHtml = (order.items || []).map(i => `
+          <li class="flex justify-between text-sm">
+            <span class="text-ink font-medium">${i.quantity}x ${i.name}</span>
+          </li>
+        `).join("");
+
+        let actionHtml = "";
+        if (st === "New") {
+          actionHtml = `<button onclick="window.startPreparingOrder('${order.id}')" class="w-full py-2 rounded-lg bg-matcha hover:bg-matchaDark text-white text-xs font-semibold transition cursor-pointer">Start Preparing (Deduct Stock)</button>`;
+        } else if (st === "Preparing") {
+          actionHtml = `<button onclick="window.markOrderReady('${order.id}')" class="w-full py-2 rounded-lg bg-ink hover:bg-ink/90 text-white text-xs font-semibold transition cursor-pointer">Mark Ready</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-inkLight">#${String(order.id).slice(-5).toUpperCase()}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${st}</span>
+          </div>
+          <ul class="space-y-1 border-y border-[#EFEAE0] py-2.5">${itemsHtml}</ul>
+          <div class="text-[11px] text-inkLight space-y-0.5">
+            <div><strong>Received:</strong> ${formatTime(order.createdAt)}</div>
+            <div><strong>Completed:</strong> ${order.completedAt ? formatTime(order.completedAt) : "—"}</div>
+          </div>
+          ${actionHtml}
+        `;
+        if (cols[st]) cols[st].appendChild(card);
+      });
+
+      document.getElementById("kds-count-new").textContent = counts.New;
+      document.getElementById("kds-count-preparing").textContent = counts.Preparing;
+      document.getElementById("kds-count-ready").textContent = counts.Ready;
+      ["New", "Preparing", "Ready"].forEach(st => {
+        if (counts[st] === 0) {
+          cols[st].innerHTML = `<div class="text-xs text-inkLight italic py-6 text-center border border-dashed border-[#DCD4C3] rounded-xl">No ${st.toLowerCase()} orders</div>`;
+        }
+      });
+    }
+
+    function renderStock() {
+      // Low stock banner
+      const lowItems = state.stock.filter(s => s.quantity < s.minLevel);
+      const banner = document.getElementById("stock-low-banner");
+      const pills = document.getElementById("stock-low-pills");
+      if (lowItems.length > 0) {
+        banner.classList.remove("hidden");
+        pills.innerHTML = lowItems.map(i => `
+          <span class="px-2.5 py-1 rounded-full bg-white border border-red-300 text-xs font-bold text-hanko">
+            ${i.name}: ${i.quantity}/${i.minLevel} ${i.unit}
+          </span>
+        `).join("");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      // Delivery dropdown
+      const select = document.getElementById("delivery-ingredient");
+      const prevVal = select.value;
+      select.innerHTML = state.stock
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(s => `<option value="${s.id}">${s.name} (${s.unit})</option>`)
+        .join("");
+      if (prevVal) select.value = prevVal;
+
+      // Stock table
+      const search = (document.getElementById("stock-search").value || "").toLowerCase();
+      const tbody = document.getElementById("stock-table-body");
+      const rows = state.stock
+        .filter(s => s.name.toLowerCase().includes(search) || s.storageArea.toLowerCase().includes(search))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      tbody.innerHTML = rows.map(s => {
+        const isLow = s.quantity < s.minLevel;
+        return `
+          <tr class="${isLow ? "bg-red-50/70" : "hover:bg-paper/60"}">
+            <td class="px-4 py-3 font-medium text-ink">${s.name}</td>
+            <td class="px-4 py-3 text-right font-bold ${isLow ? "text-hanko" : "text-ink"}">${Number(s.quantity).toFixed(0)}</td>
+            <td class="px-4 py-3 text-inkLight">${s.unit}</td>
+            <td class="px-4 py-3 text-right text-inkLight">${s.minLevel}</td>
+            <td class="px-4 py-3 capitalize text-inkLight">${s.storageArea}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isLow ? "bg-hanko text-white" : "bg-matcha/15 text-matchaDark"}">
+                ${isLow ? "LOW STOCK" : "OK"}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Movements table
+      const mvBody = document.getElementById("movements-table-body");
+      if (state.stockMovements.length === 0) {
+        mvBody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-inkLight italic">No stock movements recorded yet.</td></tr>`;
+      } else {
+        mvBody.innerHTML = state.stockMovements.slice(0, 50).map(mv => {
+          const isNeg = mv.change < 0;
+          return `
+            <tr class="hover:bg-paper/60">
+              <td class="px-4 py-2.5 text-xs text-inkLight whitespace-nowrap">${formatTime(mv.createdAt)}</td>
+              <td class="px-4 py-2.5 font-medium text-ink">${mv.ingredient}</td>
+              <td class="px-4 py-2.5 text-right font-bold ${isNeg ? "text-hanko" : "text-matcha"}">${isNeg ? "" : "+"}${mv.change}</td>
+              <td class="px-4 py-2.5 text-xs text-inkLight">${mv.reason}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderReports() {
+      const completed = state.orders.filter(o => o.status === "Ready").length;
+      const active = state.orders.filter(o => o.status === "New" || o.status === "Preparing").length;
+      const lowItems = state.stock.filter(s => s.quantity < s.minLevel);
+
+      document.getElementById("report-completed-count").textContent = completed;
+      document.getElementById("report-active-count").textContent = active;
+      document.getElementById("report-lowstock-count").textContent = lowItems.length;
+
+      // Most prepared dishes
+      const dishCounts = {};
+      state.orders.forEach(o => {
+        (o.items || []).forEach(i => {
+          dishCounts[i.name] = (dishCounts[i.name] || 0) + i.quantity;
+        });
+      });
+      const ranked = Object.entries(dishCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const topEl = document.getElementById("report-top-dishes");
+      if (ranked.length === 0) {
+        topEl.innerHTML = `<p class="text-sm text-inkLight italic">No orders recorded yet.</p>`;
+      } else {
+        const max = ranked[0][1];
+        topEl.innerHTML = ranked.map(([name, qty]) => `
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-ink">${name}</span>
+              <span class="font-bold text-matcha">${qty} ordered</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-paperDark overflow-hidden">
+              <div class="h-full bg-matcha rounded-full" style="width:${(qty / max) * 100}%"></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Low stock summary
+      const lowEl = document.getElementById("report-lowstock-list");
+      if (lowItems.length === 0) {
+        lowEl.innerHTML = `<p class="text-sm text-matcha font-medium">All ingredients are above minimum stock levels.</p>`;
+      } else {
+        lowEl.innerHTML = lowItems.map(i => `
+          <div class="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200 text-sm">
+            <div>
+              <div class="font-bold text-ink">${i.name}</div>
+              <div class="text-xs text-inkLight capitalize">${i.storageArea}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-hanko">${i.quantity} / ${i.minLevel} ${i.unit}</div>
+              <div class="text-[11px] text-hankoDark">Need +${i.minLevel - i.quantity} ${i.unit}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    /* =====================================================================
+       4. ACTIONS: CART, ORDERS, STOCK DEDUCTION, DELIVERIES
+       ===================================================================== */
+    window.addToCart = (id) => {
+      const item = state.menuItems.find(m => m.id === id);
+      if (!item) return;
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) existing.quantity += 1;
+      else state.cart.push({ id: item.id, name: item.name, price: item.price, quantity: 1 });
+      renderCart();
+      showToast(`Added ${item.name}`);
+    };
+
+    window.updateCartQty = (id, delta) => {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].quantity += delta;
+      if (state.cart[idx].quantity <= 0) state.cart.splice(idx, 1);
+      renderCart();
+    };
+
+    async function sendOrderToKitchen() {
+      if (state.cart.length === 0) return;
+      const newOrder = {
+        items: state.cart.map(c => ({ id: c.id, name: c.name, quantity: c.quantity, price: c.price })),
+        status: "New",
+        createdAt: new Date().toISOString(),
+        completedAt: null
+      };
+
+      if (state.useFirestore && state.db) {
+        try {
+          const ref = await addDoc(collection(state.db, "orders"), newOrder);
+          state.orders.unshift({ id: ref.id, ...newOrder });
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to save order to Firestore", "error");
+          return;
+        }
+      } else {
+        newOrder.id = "ord_" + Date.now();
+        state.orders.unshift(newOrder);
+        saveLocalState();
+      }
+
+      state.cart = [];
+      renderAll();
+      showToast("Order sent to Kitchen Display!");
+      switchTab("kds");
+    }
+
+    window.startPreparingOrder = async (orderId) => {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || order.status !== "New") return;
+
+      // 1. Aggregate total required ingredients
+      const required = {};
+      for (const line of order.items) {
+        const dish = state.menuItems.find(m => m.id === line.id);
+        if (!dish || !dish.recipe) continue;
+        for (const r of dish.recipe) {
+          required[r.ingredient] = (required[r.ingredient] || 0) + (r.quantity * line.quantity);
+        }
+      }
+
+      // 2. Check stock sufficiency
+      const missing = [];
+      for (const [ingName, neededQty] of Object.entries(required)) {
+        const stockDoc = state.stock.find(s => s.name === ingName);
+        const available = stockDoc ? stockDoc.quantity : 0;
+        const unit = stockDoc ? stockDoc.unit : "";
+        if (available < neededQty) {
+          missing.push(`${ingName}: need ${neededQty} ${unit}, available ${available} ${unit}`);
+        }
+      }
+
+      const warningBox = document.getElementById("kds-stock-warning");
+      const warningList = document.getElementById("kds-warning-list");
+      if (missing.length > 0) {
+        warningList.innerHTML = missing.map(m => `<li>${m}</li>`).join("");
+        warningBox.classList.remove("hidden");
+        showToast("Insufficient stock! Order preparation blocked.", "error");
+        return;
+      }
+      warningBox.classList.add("hidden");
+
+      // 3. Deduct stock & log movements
+      const nowIso = new Date().toISOString();
+      const shortId = String(order.id).slice(-5).toUpperCase();
+      try {
+        for (const [ingName, neededQty] of Object.entries(required)) {
+          const stockDoc = state.stock.find(s => s.name === ingName);
+          if (!stockDoc) continue;
+          const newQty = Number((stockDoc.quantity - neededQty).toFixed(2));
+          stockDoc.quantity = newQty;
+
+          const mv = {
+            ingredient: ingName,
+            change: -neededQty,
+            reason: `Order #${shortId} started preparing`,
+            createdAt: nowIso
+          };
+
+          if (state.useFirestore && state.db) {
+            await updateDoc(doc(state.db, "stock", stockDoc.id), { quantity: newQty });
+            const mvRef = await addDoc(collection(state.db, "stockMovements"), mv);
+            state.stockMovements.unshift({ id: mvRef.id, ...mv });
+          } else {
+            mv.id = "mv_" + Date.now() + Math.random().toString(36).slice(2, 6);
+            state.stockMovements.unshift(mv);
+          }
+        }
+
+        order.status = "Preparing";
+        if (state.useFirestore && state.db) {
+          await updateDoc(doc(state.db, "orders", order.id), { status: "Preparing" });
+        } else {
+          saveLocalState();
+        }
+        renderAll();
+        showToast(`Order #${shortId} is now Preparing. Stock deducted!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Error updating stock/order: " + err.message, "error");
+      }
+    };
+
+    window.markOrderReady = async (orderId) => {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || order.status !== "Preparing") return;
+      const nowIso = new Date().toISOString();
+      order.status = "Ready";
+      order.completedAt = nowIso;
+
+      if (state.useFirestore && state.db) {
+        try {
+          await updateDoc(doc(state.db, "orders", order.id), { status: "Ready", completedAt: nowIso });
+        } catch (err) {
+          console.error(err);
+          showToast("Error updating order status", "error");
+          return;
+        }
+      } else {
+        saveLocalState();
+      }
+      renderAll();
+      showToast("Order marked as Ready!");
+    };
+
+    async function handleAddDelivery(e) {
+      e.preventDefault();
+      const ingId = document.getElementById("delivery-ingredient").value;
+      const qty = parseFloat(document.getElementById("delivery-qty").value);
+      const reasonInput = document.getElementById("delivery-reason").value.trim();
+      if (!ingId || isNaN(qty) || qty <= 0) return;
+
+      const stockDoc = state.stock.find(s => s.id === ingId);
+      if (!stockDoc) return;
+      const newQty = Number((stockDoc.quantity + qty).toFixed(2));
+      stockDoc.quantity = newQty;
+
+      const mv = {
+        ingredient: stockDoc.name,
+        change: qty,
+        reason: reasonInput || "Supplier delivery",
+        createdAt: new Date().toISOString()
+      };
+
+      if (state.useFirestore && state.db) {
+        try {
+          await updateDoc(doc(state.db, "stock", stockDoc.id), { quantity: newQty });
+          const mvRef = await addDoc(collection(state.db, "stockMovements"), mv);
+          state.stockMovements.unshift({ id: mvRef.id, ...mv });
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to save delivery to Firestore", "error");
+          return;
+        }
+      } else {
+        mv.id = "mv_" + Date.now();
+        state.stockMovements.unshift(mv);
+        saveLocalState();
+      }
+
+      document.getElementById("form-add-delivery").reset();
+      renderAll();
+      showToast(`Added +${qty} ${stockDoc.unit} of ${stockDoc.name}`);
+    }
+
+    /* =====================================================================
+       5. MODALS & NAVIGATION
+       ===================================================================== */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition cursor-pointer ${
+          active ? "border-hanko text-ink font-semibold" : "border-transparent text-inkLight hover:text-ink"
+        }`;
+      });
+    }
+
+    window.openRecipeModal = (id) => {
+      const item = state.menuItems.find(m => m.id === id);
+      if (!item) return;
+      document.getElementById("recipe-modal-category").textContent = item.category;
+      document.getElementById("recipe-modal-title").textContent = item.name;
+      document.getElementById("recipe-modal-desc").textContent = item.description;
+      document.getElementById("recipe-modal-price").textContent = `$${Number(item.price).toFixed(2)}`;
+      document.getElementById("recipe-modal-prep").textContent = `${item.prepTime} min`;
+      document.getElementById("recipe-modal-photo").textContent = item.photoPath;
+      document.getElementById("recipe-modal-ingredients").innerHTML = (item.recipe || []).map(r => `
+        <li class="flex justify-between px-4 py-2.5">
+          <span class="font-medium text-ink">${r.ingredient}</span>
+          <span class="font-bold text-matcha">${r.quantity} ${r.unit}</span>
+        </li>
+      `).join("");
+      const m = document.getElementById("recipe-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.closeRecipeModal = () => {
+      const m = document.getElementById("recipe-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    window.closeConfigModal = () => {
+      const m = document.getElementById("config-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    function setupEventListeners() {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById("menu-search").addEventListener("input", renderMenu);
+      document.getElementById("stock-search").addEventListener("input", renderStock);
+      document.getElementById("btn-clear-cart").addEventListener("click", () => { state.cart = []; renderCart(); });
+      document.getElementById("btn-send-order").addEventListener("click", sendOrderToKitchen);
+      document.getElementById("form-add-delivery").addEventListener("submit", handleAddDelivery);
+      document.getElementById("btn-seed-data").addEventListener("click", seedDemoData);
+
+      // Config modal
+      document.getElementById("btn-open-config").addEventListener("click", () => {
+        document.getElementById("firebase-config-input").value = localStorage.getItem(LS_KEYS.config) || "";
+        document.getElementById("config-error").classList.add("hidden");
+        const m = document.getElementById("config-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+
+      document.getElementById("btn-save-config").addEventListener("click", () => {
+        const raw = document.getElementById("firebase-config-input").value.trim();
+        const errEl = document.getElementById("config-error");
+        if (!raw) {
+          localStorage.removeItem(LS_KEYS.config);
+          location.reload();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.projectId || !parsed.apiKey) throw new Error("Missing projectId or apiKey.");
+          localStorage.setItem(LS_KEYS.config, JSON.stringify(parsed));
+          location.reload();
+        } catch (err) {
+          errEl.textContent = "Invalid JSON: " + err.message;
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("btn-clear-config").addEventListener("click", () => {
+        localStorage.removeItem(LS_KEYS.config);
+        location.reload();
+      });
+    }
+
+    window.addEventListener("load", initApp);
+  </script>
+</body>
+</html>
